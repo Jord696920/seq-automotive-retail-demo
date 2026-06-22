@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SEQ Automotive — Retail Stock Demo</title>
+  <meta name="description" content="A shareable static demo of a retail stock website for SEQ Automotive with a Holden Trax stock listing and a simple stock-card-to-website workflow." />
+  <style>
+    :root{
+      --bg:#07070b;
+      --bg-2:#101017;
+      --panel:#161620;
+      --panel-2:#20202d;
+      --text:#f7f5ff;
+      --muted:#b9b4c7;
+      --soft:#8c879b;
+      --line:rgba(255,255,255,.12);
+      --line-2:rgba(157,102,255,.28);
+      --purple:#9e65e8;
+      --purple-2:#7c3fdd;
+      --purple-3:#c39aff;
+      --gold:#e6c16d;
+      --green:#54d392;
+      --red:#ff6e79;
+      --white:#fff;
+      --radius:28px;
+      --shadow:0 30px 80px rgba(0,0,0,.42);
+      --max:1180px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(158,101,232,.18), transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(230,193,109,.10), transparent 24%),
+        linear-gradient(180deg, #06060a 0%, #0d0d14 48%, #f5f2ef 48.1%, #fff 100%);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+    .grain:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.14;
+      background-image:radial-gradient(rgba(255,255,255,.18) 1px, transparent 1px);
+      background-size:22px 22px;
+      mask-image:linear-gradient(180deg,#000 0%,#000 45%,transparent 75%);
+      z-index:0;
+    }
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    .wrap{width:min(var(--max),calc(100% - 44px));margin:0 auto;position:relative;z-index:1}
+    .topbar{
+      position:relative;z-index:50;
+      backdrop-filter:blur(18px);
+      background:rgba(7,7,11,.72);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.02em}
+    .logo{
+      width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--purple),var(--purple-2));
+      box-shadow:0 14px 38px rgba(126,63,221,.34);
+    }
+    .logo svg{width:26px;height:26px;fill:#fff}
+    .brand span{font-size:21px;color:#b979ff}
+    .navlinks{display:flex;align-items:center;gap:24px;color:#d8d4e5;font-weight:700;font-size:14px}
+    .navlinks a{opacity:.86}.navlinks a:hover{opacity:1;color:#fff}
+    .pill-call{
+      display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:999px;
+      background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:900;
+    }
+    .hero{min-height:770px;display:grid;align-items:center;position:relative;padding:74px 0 100px;overflow:hidden}
+    .hero:after{
+      content:"";position:absolute;right:-90px;top:135px;width:min(820px,68vw);height:450px;opacity:.42;
+      background:radial-gradient(ellipse at 45% 58%, rgba(255,255,255,.20), transparent 55%);
+      filter:blur(2px);z-index:0;
+    }
+    .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:42px;align-items:center;position:relative;z-index:1}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--purple-3);font-weight:900;margin-bottom:18px}
+    .dot{width:8px;height:8px;border-radius:99px;background:var(--green);box-shadow:0 0 0 8px rgba(84,211,146,.12)}
+    h1{font-size:clamp(48px,7vw,88px);line-height:.93;margin:0 0 24px;letter-spacing:-.075em;max-width:850px}
+    .lead{font-size:clamp(19px,2vw,24px);color:#ddd8eb;max-width:720px;margin:0 0 34px}
+    .actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+    .btn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 21px;border-radius:16px;font-weight:950;letter-spacing:-.01em;transition:transform .18s ease, box-shadow .18s ease, background .18s ease}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:linear-gradient(135deg,var(--purple),var(--purple-2));color:#fff;box-shadow:0 18px 42px rgba(126,63,221,.33)}
+    .btn-ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff}
+    .trust-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
+    .trust-item{padding:15px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.055);color:#ded9ec}
+    .trust-item strong{display:block;color:#fff;font-size:15px}.trust-item span{font-size:13px;color:var(--muted)}
+    .phone-card{position:relative;padding:20px;border-radius:34px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.055));border:1px solid var(--line);box-shadow:var(--shadow)}
+    .mock-browser{border-radius:26px;overflow:hidden;background:#0f0f16;border:1px solid rgba(255,255,255,.14)}
+    .mock-top{height:46px;background:#171722;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .lights{display:flex;gap:7px}.lights i{width:11px;height:11px;border-radius:99px;display:block;background:#3d3d48}.lights i:nth-child(1){background:#ff6e79}.lights i:nth-child(2){background:#e6c16d}.lights i:nth-child(3){background:#54d392}
+    .mock-url{margin-left:8px;flex:1;height:24px;border-radius:999px;background:#0b0b11;color:#8c879b;font-size:12px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
+    .stock-preview{padding:22px;background:linear-gradient(150deg,#141421,#0b0b11 70%)}
+    .preview-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px}
+    .mini-label{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--purple-3);font-weight:950}.mini-price{font-size:26px;font-weight:950;letter-spacing:-.05em;color:#fff}
+    .car-frame{height:255px;border-radius:24px;background:radial-gradient(circle at 50% 75%,rgba(158,101,232,.32),transparent 42%),linear-gradient(135deg,#252531,#111118);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+    .car-frame svg{position:absolute;inset:auto 6% 26px 6%;width:88%;height:165px;filter:drop-shadow(0 34px 22px rgba(0,0,0,.42))}
+    .photo-chip{position:absolute;top:16px;left:16px;padding:9px 11px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:900;color:#fff}
+    .card-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.card-meta div{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:11px}.card-meta span{display:block;font-size:11px;color:#a9a3ba;text-transform:uppercase;font-weight:900}.card-meta strong{font-size:14px}
+    section{position:relative;z-index:1}.section-dark{padding:96px 0;background:#0d0d14}.section-light{padding:96px 0;background:#f5f2ef;color:#111118}.section-white{padding:96px 0;background:#fff;color:#111118}.section-title{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:32px}.section-title h2{font-size:clamp(36px,5vw,64px);line-height:.96;margin:0;letter-spacing:-.055em}.section-title p{max-width:510px;color:#5e596d;font-size:18px;margin:0}.section-dark .section-title p{color:#c9c3d7}.section-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--purple-2);font-weight:950;margin-bottom:12px}.section-dark .section-kicker{color:var(--purple-3)}
+    .inventory-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.filter-group{display:flex;gap:9px;flex-wrap:wrap}.filter{padding:10px 13px;border-radius:999px;border:1px solid #d7d2df;background:#fff;color:#2a2634;font-weight:900;cursor:pointer}.filter.active{background:#111118;color:#fff;border-color:#111118}.stock-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.vehicle-card{background:#fff;border:1px solid #e6e0ec;border-radius:30px;box-shadow:0 24px 70px rgba(26,18,43,.1);overflow:hidden}.vehicle-main{display:grid;grid-template-columns:.92fr 1.08fr;min-height:450px}.vehicle-visual{background:linear-gradient(135deg,#171722,#2a2141);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.vehicle-visual:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);background-size:22px 22px;opacity:.22}.vehicle-visual svg{position:relative;width:92%;max-width:460px;filter:drop-shadow(0 34px 26px rgba(0,0,0,.38))}.badge-row{position:absolute;left:22px;top:22px;right:22px;display:flex;gap:9px;flex-wrap:wrap}.badge{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);color:#fff;font-size:12px;font-weight:950}.vehicle-info{padding:34px;display:flex;flex-direction:column}.vehicle-info h3{font-size:42px;letter-spacing:-.045em;line-height:1;margin:0 0 10px}.vehicle-info .sub{font-size:18px;color:#665f73;margin-bottom:20px}.price-line{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid #ebe5f0;border-bottom:1px solid #ebe5f0;margin-bottom:20px}.price{font-size:42px;font-weight:950;letter-spacing:-.06em}.status{display:inline-flex;align-items:center;gap:8px;color:#147a48;font-weight:950}.status i{width:9px;height:9px;border-radius:99px;background:var(--green)}.specs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}.spec{border:1px solid #e9e4ef;background:#fbfafc;border-radius:16px;padding:13px}.spec span{display:block;color:#777084;font-size:12px;text-transform:uppercase;font-weight:950;letter-spacing:.06em}.spec strong{font-size:16px}.vehicle-copy{color:#4d4857;margin:0 0 22px}.vehicle-actions{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}.dark-btn{background:#111118;color:#fff}.outline-btn{background:#fff;border:1px solid #d9d4e2;color:#111118}.side-panel{display:flex;flex-direction:column;gap:20px}.workflow-card,.note-card{background:#fff;border:1px solid #e6e0ec;border-radius:30px;padding:28px;box-shadow:0 22px 60px rgba(26,18,43,.08)}.workflow-card h3,.note-card h3{font-size:28px;letter-spacing:-.035em;margin:0 0 14px}.step{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:14px 0;border-top:1px solid #eee8f2}.step:first-of-type{border-top:0}.num{width:42px;height:42px;border-radius:15px;background:#f0e8ff;color:#6f34cc;font-weight:950;display:grid;place-items:center}.step strong{display:block}.step p{margin:3px 0 0;color:#686274}.note-card{background:#111118;color:#fff;border-color:#1f1f2b}.note-card p{color:#cac4d8}.note-card .mini{font-size:13px;color:#9e98ac;margin-top:14px}.admin{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px}.dropzone{border:2px dashed rgba(158,101,232,.48);border-radius:30px;padding:34px;background:linear-gradient(180deg,rgba(158,101,232,.12),rgba(255,255,255,.04));min-height:300px;display:flex;flex-direction:column;justify-content:center}.dropzone h3,.publish-panel h3{font-size:32px;margin:0 0 12px;letter-spacing:-.04em}.dropzone p{color:#d5cfe0;margin:0 0 20px}.file-label{display:inline-flex;width:max-content;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;background:#fff;color:#111118;font-weight:950;cursor:pointer}.file-label input{display:none}.publish-panel{border:1px solid rgba(255,255,255,.13);border-radius:30px;background:rgba(255,255,255,.055);padding:28px}.timeline{margin:22px 0}.tl{display:grid;grid-template-columns:28px 1fr;gap:12px;margin:14px 0;color:#cbc5d8}.tl i{width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}.tl.done i{background:var(--green);color:#06110b}.tl.done strong{color:#fff}.tl strong{display:block}.tl span{font-size:13px;color:#a9a3ba}.progress{height:10px;border-radius:999px;background:#262638;overflow:hidden}.bar{height:100%;width:62%;background:linear-gradient(90deg,var(--purple),var(--green));transition:width .7s ease}.publish-preview{margin-top:20px;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;background:#111118}.publish-preview strong{display:block;font-size:20px}.publish-preview span{color:#bdb6ca}.photo-uploader{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumb{width:58px;height:58px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.18)}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.feature{background:#fff;border:1px solid #e8e2ed;border-radius:26px;padding:26px}.feature b{display:block;font-size:22px;letter-spacing:-.03em;margin-bottom:7px}.feature p{margin:0;color:#625c6f}.footer{padding:50px 0;background:#08080d;color:#c9c4d5}.footer-grid{display:flex;align-items:flex-start;justify-content:space-between;gap:22px}.footer small{color:#8d879a}.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:100;padding:20px}.modal.open{display:grid}.modal-card{width:min(920px,100%);max-height:92vh;overflow:auto;background:#fff;color:#111118;border-radius:30px;box-shadow:0 40px 120px rgba(0,0,0,.5)}.modal-body{padding:30px}.modal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.close{border:0;background:#f1edf5;width:42px;height:42px;border-radius:14px;font-size:24px;cursor:pointer}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.detail-box{background:#f8f6fb;border:1px solid #ebe6f1;border-radius:20px;padding:18px}.toast{position:fixed;right:24px;bottom:24px;z-index:120;background:#111118;border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);transform:translateY(120px);opacity:0;transition:.28s ease}.toast.show{transform:translateY(0);opacity:1}
+    @media (max-width:960px){.navlinks{display:none}.hero-grid,.stock-grid,.vehicle-main,.admin{grid-template-columns:1fr}.hero{padding-top:50px}.phone-card{order:-1}.trust-strip,.features{grid-template-columns:1fr}.section-title{display:block}.section-title p{margin-top:14px}.vehicle-visual{min-height:320px}.footer-grid{display:block}.detail-grid{grid-template-columns:1fr}}
+    @media (max-width:560px){.wrap{width:min(100% - 28px,var(--max))}.hero{min-height:auto}.actions .btn{width:100%}.card-meta,.specs{grid-template-columns:1fr}.vehicle-info{padding:24px}.vehicle-info h3{font-size:34px}.price{font-size:34px}.section-dark,.section-light,.section-white{padding:66px 0}.nav{height:68px}.brand span{font-size:18px}}
+    @media print{.topbar,.actions,.admin,.modal,.toast{display:none!important}body{background:#fff;color:#111}.section-dark{background:#111;color:#fff}.hero{min-height:auto}.phone-card{break-inside:avoid}.vehicle-card{break-inside:avoid}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"AutoDealer","name":"SEQ Automotive","telephone":"0431 041 605","url":"https://seqautomotive.com.au/","identifier":["ABN 40 615 653 864","Motor Dealer Licence MD073928"],"address":{"@type":"PostalAddress","streetAddress":"417/131 Ross Street","addressLocality":"Forest Lodge","addressRegion":"NSW","postalCode":"2037","addressCountry":"AU"},"makesOffer":{"@type":"Offer","price":"6250.00","priceCurrency":"AUD","itemCondition":"https://schema.org/UsedCondition","itemOffered":{"@type":"Vehicle","name":"Used 2018 Holden Trax LT (5YR) TJ MY18","brand":"Holden","model":"Trax","vehicleModelDate":"2018","vehicleConfiguration":"LT (5YR) TJ MY18","bodyType":"4D Wagon","fuelType":"Unleaded","vehicleTransmission":"Automatic","color":"White","mileageFromOdometer":{"@type":"QuantitativeValue","value":98982,"unitCode":"KMT"}}}}
+  </script>
+</head>
+<body class="grain">
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="SEQ Automotive home">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 38h3.2c1.6-6.8 6.8-11.3 12.8-11.3S43.2 31.2 44.8 38H48c3.3 0 6-2.7 6-6v-5.6c0-2.4-1.4-4.5-3.6-5.5l-6.8-3.1A13 13 0 0 0 38.2 16H23.8c-4.2 0-8 2.1-10.3 5.6L8.3 29.5A6 6 0 0 0 7.3 33v-.9A6 6 0 0 0 13.3 38H16Zm8 0a8 8 0 1 0 16 0 8 8 0 0 0-16 0Zm5 0a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z"/></svg></span>
+        <span>SeqAutomotive</span>
+      </a>
+      <nav class="navlinks" aria-label="Primary">
+        <a href="#stock">Stock</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#demo-import">Import demo</a>
+        <a class="pill-call" href="tel:0431041605">Call Craig</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><i class="dot"></i> Licensed vehicle buyer · MD073928</div>
+          <h1>Retail stock online, without paying for a heavy add‑on.</h1>
+          <p class="lead">A clean SEQ Automotive site that keeps Craig’s existing stock process intact: export or share a stock card, review the listing, upload photos, then publish the car online.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#stock">View demo stock</a>
+            <a class="btn btn-ghost" href="#demo-import">Try the stock-card workflow</a>
+          </div>
+          <div class="trust-strip" aria-label="Trust facts from the current public SEQ Automotive site">
+            <div class="trust-item"><strong>ABN 40 615 653 864</strong><span>Stock card business detail</span></div>
+            <div class="trust-item"><strong>DL MD073928</strong><span>Dealer licence carried forward</span></div>
+            <div class="trust-item"><strong>Call 0431 041 605</strong><span>Craig O’Brien · sales@seqautomotive.com.au</span></div>
+          </div>
+        </div>
+        <aside class="phone-card" aria-label="Website preview">
+          <div class="mock-browser">
+            <div class="mock-top"><div class="lights"><i></i><i></i><i></i></div><div class="mock-url">seqautomotive.com.au/stock/holden-trax</div></div>
+            <div class="stock-preview">
+              <div class="preview-head"><div><div class="mini-label">Stock card imported</div><div style="font-weight:950;font-size:25px;letter-spacing:-.04em">2018 Holden Trax LT</div></div><div class="mini-price">$6,250</div></div>
+              <div class="car-frame">
+                <div class="photo-chip">Photo slots ready</div>
+                <svg viewBox="0 0 720 260" role="img" aria-label="Stylised silver compact SUV illustration">
+                  <defs><linearGradient id="carA" x1="0" x2="1"><stop stop-color="#f4f4f6"/><stop offset=".45" stop-color="#c7c8d2"/><stop offset="1" stop-color="#8b8e9b"/></linearGradient><linearGradient id="glassA" x1="0" x2="1"><stop stop-color="#313447"/><stop offset="1" stop-color="#0d1020"/></linearGradient></defs>
+                  <path d="M96 155c16-48 54-80 110-88h204c55 0 95 26 123 78l64 9c34 5 52 29 50 63H68c-5-31 4-52 28-62Z" fill="url(#carA)"/>
+                  <path d="M213 82h92v68H151c13-39 34-61 62-68Zm111 0h84c35 0 64 22 88 68H324V82Z" fill="url(#glassA)"/>
+                  <path d="M78 218h578" stroke="#5b5c67" stroke-width="16" stroke-linecap="round" opacity=".58"/>
+                  <circle cx="195" cy="215" r="43" fill="#161720"/><circle cx="195" cy="215" r="20" fill="#c7c8d2"/><circle cx="515" cy="215" r="43" fill="#161720"/><circle cx="515" cy="215" r="20" fill="#c7c8d2"/>
+                  <path d="M105 159h58m386 10h74" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+                </svg>
+              </div>
+              <div class="card-meta">
+                <div><span>Odometer</span><strong>98,982 km</strong></div>
+                <div><span>Stock</span><strong>#921</strong></div>
+                <div><span>Publish</span><strong>Review + photos</strong></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-light" id="stock">
+      <div class="wrap">
+        <div class="section-title">
+          <div><div class="section-kicker">Current stock</div><h2>One clean section for cars Craig wants to retail.</h2></div>
+          <p>This is the front-end stock display: compact enough for one car a month, polished enough to send buyers a real link.</p>
+        </div>
+        <div class="inventory-toolbar">
+          <div class="filter-group" aria-label="Stock filters">
+            <button class="filter active" data-filter="all">All stock</button>
+            <button class="filter" data-filter="suv">SUV</button>
+            <button class="filter" data-filter="ready">Ready to publish</button>
+          </div>
+          <strong id="stockCount">1 vehicle shown</strong>
+        </div>
+        <div class="stock-grid">
+          <article class="vehicle-card" data-type="suv ready">
+            <div class="vehicle-main">
+              <div class="vehicle-visual">
+                <div class="badge-row"><span class="badge">Imported from stock card</span><span class="badge">Photo upload ready</span></div>
+                <svg viewBox="0 0 720 260" role="img" aria-label="Stylised Holden Trax compact SUV placeholder">
+                  <defs><linearGradient id="carB" x1="0" x2="1"><stop stop-color="#fafafa"/><stop offset=".48" stop-color="#d6d7df"/><stop offset="1" stop-color="#8e92a0"/></linearGradient><linearGradient id="glassB" x1="0" x2="1"><stop stop-color="#34364a"/><stop offset="1" stop-color="#111327"/></linearGradient></defs>
+                  <path d="M96 155c16-48 54-80 110-88h204c55 0 95 26 123 78l64 9c34 5 52 29 50 63H68c-5-31 4-52 28-62Z" fill="url(#carB)"/>
+                  <path d="M213 82h92v68H151c13-39 34-61 62-68Zm111 0h84c35 0 64 22 88 68H324V82Z" fill="url(#glassB)"/>
+                  <path d="M78 218h578" stroke="#5b5c67" stroke-width="16" stroke-linecap="round" opacity=".58"/>
+                  <circle cx="195" cy="215" r="43" fill="#161720"/><circle cx="195" cy="215" r="20" fill="#c7c8d2"/><circle cx="515" cy="215" r="43" fill="#161720"/><circle cx="515" cy="215" r="20" fill="#c7c8d2"/>
+                  <path d="M105 159h58m386 10h74" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+                </svg>
+              </div>
+              <div class="vehicle-info">
+                <h3>2018 Holden Trax LT</h3>
+                <div class="sub">LT (5YR) TJ MY18 · 4D wagon · automatic · unleaded</div>
+                <div class="price-line"><div><div class="price">$6,250</div><div style="color:#6b6574;font-weight:800">Price pulled from supplied stock card</div></div><div class="status"><i></i> Ready for photos</div></div>
+                <div class="specs">
+                  <div class="spec"><span>Odometer</span><strong>98,982 km</strong></div>
+                  <div class="spec"><span>Build / comp</span><strong>02/2018 · 08/2018</strong></div>
+                  <div class="spec"><span>Body</span><strong>4D wagon</strong></div>
+                  <div class="spec"><span>Colour</span><strong>White</strong></div>
+                  <div class="spec"><span>Stock ID</span><strong>921</strong></div>
+                  <div class="spec"><span>Photos</span><strong><span id="photoCount">0</span> uploaded</strong></div>
+                </div>
+                <p class="vehicle-copy">This listing is populated from the supplied SEQ Automotive stock card image. Buyer-facing details are kept clean up front; internal fields like VIN, engine number and rego can stay in the admin workflow until Craig chooses what to publish.</p>
+                <div class="vehicle-actions">
+                  <button class="btn dark-btn" id="detailsBtn">Open listing details</button>
+                  <a class="btn outline-btn" href="tel:0431041605">Enquire with Craig</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <aside class="side-panel" id="workflow">
+            <div class="workflow-card">
+              <h3>How Craig keeps using Virtual Yard</h3>
+              <div class="step"><div class="num">1</div><div><strong>Keep current stock management</strong><p>Craig exports or shares a stock card/invoice like he already does.</p></div></div>
+              <div class="step"><div class="num">2</div><div><strong>Agent reads the document</strong><p>The sample card has already produced the draft: 2018 Trax LT, $6,250, 98,982 km and stock #921.</p></div></div>
+              <div class="step"><div class="num">3</div><div><strong>Photos get added</strong><p>Upload directly from phone or desktop. The site handles buyer-friendly presentation.</p></div></div>
+              <div class="step"><div class="num">4</div><div><strong>Review, then publish</strong><p>No expensive inventory add-on required for low-volume retail sales.</p></div></div>
+            </div>
+            <div class="note-card">
+              <h3>Why this works for low volume</h3>
+              <p>For a handful of cars, the win is not a complex dealer feed. It’s a tidy page, a repeatable import workflow, and Craig approving each car before it goes live.</p>
+              <div class="mini">Prototype note: this share file is static and safe to forward. It now uses the supplied stock card image data; the live build would connect OCR/email/Drive ingestion + photo upload.</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-dark" id="demo-import">
+      <div class="wrap">
+        <div class="section-title">
+          <div><div class="section-kicker">Working static workflow demo</div><h2>Drop stock card. Review listing. Publish.</h2></div>
+          <p>This part is interactive in the HTML file so Craig can click through the idea without logging into anything.</p>
+        </div>
+        <div class="admin">
+          <div class="dropzone" id="dropzone">
+            <h3>Stock card intake</h3>
+            <p>This demo is already populated from the supplied SEQ stock-card image. Choosing a local PDF/image below just simulates Craig sharing the next stock card without uploading it anywhere.</p>
+            <label class="file-label">Choose stock card <input id="stockInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" /></label>
+            <div id="fileResult" style="margin-top:18px;color:#fff;font-weight:900"></div>
+          </div>
+          <div class="publish-panel">
+            <h3>Publish queue</h3>
+            <div class="progress" aria-label="Import progress"><div class="bar" id="bar"></div></div>
+            <div class="timeline">
+              <div class="tl done"><i>✓</i><div><strong>Vehicle draft created</strong><span>2018 Holden Trax LT appears in stock list</span></div></div>
+              <div class="tl done" id="tlExtract"><i>✓</i><div><strong>Stock fields extracted</strong><span>Price, km, stock no. and rego details pulled from the supplied card</span></div></div>
+              <div class="tl" id="tlPhoto"><i>3</i><div><strong>Photos attached</strong><span>Add buyer-facing photos below</span></div></div>
+              <div class="tl" id="tlLive"><i>4</i><div><strong>Website listing published</strong><span>Click the publish button to simulate going live</span></div></div>
+            </div>
+            <button class="btn btn-primary" id="publishBtn">Publish 2018 Trax demo</button>
+            <button class="btn btn-ghost" id="resetBtn" style="margin-left:8px">Reset</button>
+            <div class="photo-uploader">
+              <label class="file-label" style="background:#242436;color:#fff;border:1px solid rgba(255,255,255,.16)">Add photos <input id="photoInput" type="file" accept="image/*" multiple /></label>
+              <div class="thumbs" id="thumbs"></div>
+            </div>
+            <div class="publish-preview"><strong id="publishStatus">Draft: 2018 Holden Trax LT</strong><span id="publishSub">Fields are imported; photos are the main missing public asset before publishing.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-white">
+      <div class="wrap">
+        <div class="section-title">
+          <div><div class="section-kicker">Next build</div><h2>From demo to real site in a small, controlled way.</h2></div>
+          <p>Start with one car, keep the admin boring and safe, then automate only the parts that save time.</p>
+        </div>
+        <div class="features">
+          <div class="feature"><b>Stock-card parser</b><p>Read Drive/PDF/email attachments and make a draft vehicle record rather than asking Craig to type everything twice.</p></div>
+          <div class="feature"><b>Photo upload</b><p>Phone-friendly upload slots, automatic resizing, cover photo selection, and no public listing until approved.</p></div>
+          <div class="feature"><b>Simple website publish</b><p>One polished inventory section, SEO basics, enquiry buttons, and a clean detail page for each vehicle.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 38h3.2c1.6-6.8 6.8-11.3 12.8-11.3S43.2 31.2 44.8 38H48c3.3 0 6-2.7 6-6v-5.6c0-2.4-1.4-4.5-3.6-5.5l-6.8-3.1A13 13 0 0 0 38.2 16H23.8c-4.2 0-8 2.1-10.3 5.6L8.3 29.5A6 6 0 0 0 7.3 33v-.9A6 6 0 0 0 13.3 38H16Zm8 0a8 8 0 1 0 16 0 8 8 0 0 0-16 0Zm5 0a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z"/></svg></span><span>SeqAutomotive</span></div>
+      <div><strong>Craig O’Brien · 0431 041 605 · sales@seqautomotive.com.au</strong><br><small>Demo populated from the supplied SEQ Automotive stock-card image. Buyer page shows retail-safe details; internal stock fields can stay private in the admin workflow.</small></div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-body">
+        <div class="modal-top"><div><div class="section-kicker">Listing detail page</div><h2 id="modalTitle" style="font-size:48px;line-height:.95;margin:0;letter-spacing:-.05em">2018 Holden Trax LT</h2><p style="color:#625c6f;font-size:18px;margin:10px 0 0">Buyer view once Craig approves the imported stock-card draft.</p></div><button class="close" id="closeModal" aria-label="Close details">×</button></div>
+        <div class="detail-grid">
+          <div class="detail-box"><strong>Retail price</strong><p>$6,250.00 from the supplied SEQ Automotive stock card.</p></div>
+          <div class="detail-box"><strong>Vehicle summary</strong><p>Used 2018 Holden Trax LT (5YR) TJ MY18 · 4D wagon · automatic · unleaded · white.</p></div>
+          <div class="detail-box"><strong>Stock card fields</strong><p>Odometer 98,982 km · stock #921 · NSW rego EAI70E · expiry 31/08/2026.</p></div>
+          <div class="detail-box"><strong>Internal-only record</strong><p>VIN and engine number can be retained in the private admin record without showing on the public buyer card.</p></div>
+          <div class="detail-box"><strong>Buyer enquiry</strong><p>Call Craig directly on 0431 041 605, or the future build can include form-to-SMS/email.</p></div>
+          <div class="detail-box"><strong>Still needed before real publish</strong><p>Buyer-facing photos and any Craig-approved description/warranty notes.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast">Published 2018 Holden Trax LT demo listing.</div>
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+    const toast = (msg) => { const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); };
+
+    $$('.filter').forEach(btn => btn.addEventListener('click', () => {
+      $$('.filter').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+      const f = btn.dataset.filter;
+      const card = $('.vehicle-card');
+      const show = f === 'all' || card.dataset.type.includes(f);
+      card.style.display = show ? '' : 'none';
+      $('#stockCount').textContent = show ? '1 vehicle shown' : '0 vehicles shown';
+    }));
+
+    $('#detailsBtn').addEventListener('click', () => $('#modal').classList.add('open'));
+    $('#closeModal').addEventListener('click', () => $('#modal').classList.remove('open'));
+    $('#modal').addEventListener('click', (e) => { if(e.target.id === 'modal') $('#modal').classList.remove('open'); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') $('#modal').classList.remove('open'); });
+
+    function completeStep(id, icon='✓') { const el=$(id); el.classList.add('done'); el.querySelector('i').textContent=icon; }
+    function resetStep(id, num, text) { const el=$(id); el.classList.remove('done'); el.querySelector('i').textContent=num; if(text) el.querySelector('span').textContent=text; }
+
+    $('#stockInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if(!file) return;
+      $('#fileResult').textContent = `Selected: ${file.name} · kept local in this demo`;
+      completeStep('#tlExtract'); $('#tlExtract span').textContent = 'Demo import recognised a new stock card file';
+      $('#bar').style.width = '62%';
+      toast('Stock card selected — draft listing updated.');
+    });
+
+    $('#photoInput').addEventListener('change', (e) => {
+      const files = [...e.target.files].slice(0,8);
+      const thumbs = $('#thumbs'); thumbs.innerHTML='';
+      files.forEach(file => { const img=document.createElement('img'); img.className='thumb'; img.alt=file.name; img.src=URL.createObjectURL(file); thumbs.appendChild(img); });
+      $('#photoCount').textContent = files.length;
+      if(files.length){ completeStep('#tlPhoto'); $('#tlPhoto span').textContent = `${files.length} photo${files.length>1?'s':''} attached locally for preview`; $('#bar').style.width='78%'; toast('Photo preview added.'); }
+    });
+
+    $('#publishBtn').addEventListener('click', () => {
+      completeStep('#tlLive'); $('#bar').style.width='100%';
+      $('#publishStatus').textContent='Live demo: 2018 Holden Trax LT';
+      $('#publishSub').textContent='This static file now shows the published state Craig would approve in the real workflow.';
+      toast('Published 2018 Holden Trax LT demo listing.');
+    });
+
+    $('#resetBtn').addEventListener('click', () => {
+      $('#bar').style.width='62%';
+      completeStep('#tlExtract'); $('#tlExtract span').textContent='Price, km, stock no. and rego details pulled from the supplied card';
+      resetStep('#tlPhoto','3','Add buyer-facing photos below');
+      resetStep('#tlLive','4','Click the publish button to simulate going live');
+      $('#publishStatus').textContent='Draft: 2018 Holden Trax LT';
+      $('#publishSub').textContent='Fields are imported; photos are the main missing public asset before publishing.';
+      $('#fileResult').textContent=''; $('#stockInput').value=''; $('#photoInput').value=''; $('#thumbs').innerHTML=''; $('#photoCount').textContent='0';
+      toast('Demo reset.');
+    });
+  </script>
+</body>
+</html>
